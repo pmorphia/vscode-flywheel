@@ -771,3 +771,31 @@ test('otherwise is the null fallback operator', () => {
   const result = tokenize('print port otherwise 8080');
   has(result, 0, 'otherwise', 'keyword.operator.logical.flywheel');
 });
+
+test('built-in vectors: types and void markup, by name or in order', () => {
+  const result = tokenize([
+    'vector2 spot = vector2(1, 2.5)',
+    'var a = <vector3 1 2.5 -3>',
+    'var b = <vector2 x=1.5 y={n}>',
+    'var c = <div><vector4 1 2><span>After</span></div>',
+    'print <vector2 0 0>:<vector2 {n} 1>, slice(0, 2)',
+    'var d = <vector2>',
+    'var e = 1',
+  ].join('\n'));
+  has(result, 0, 'vector2', 'support.type.flywheel');
+  has(result, 0, 'vector2', 'support.type.flywheel', 1);
+  has(result, 1, 'vector3', 'entity.name.tag.flywheel');
+  has(result, 1, '2.5', 'constant.numeric.flywheel');
+  has(result, 1, '-3', 'constant.numeric.flywheel');
+  has(result, 1, '>', 'punctuation.definition.tag.end.flywheel');
+  has(result, 2, 'x', 'entity.other.attribute-name.flywheel');
+  has(result, 2, 'n', 'meta.embedded.expression.flywheel');
+  has(result, 3, 'vector4', 'entity.name.tag.flywheel');
+  has(result, 3, 'span', 'entity.name.tag.flywheel');
+  has(result, 3, 'After', 'string.unquoted.markup.flywheel');
+  has(result, 4, 'vector2', 'entity.name.tag.flywheel', 1);
+  has(result, 4, 'slice', 'support.type.flywheel');
+  has(result, 5, 'vector2', 'entity.name.tag.flywheel');
+  lacks(result, 6, 'var', 'meta.element');
+  lacks(result, 6, '1', 'meta.element');
+});

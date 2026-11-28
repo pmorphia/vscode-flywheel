@@ -97,10 +97,18 @@
       "match": "(')(?:(\\\\(?:[\\\\\"nrt]|u\\{[0-9a-fA-F]+\\}))|(\\\\.)|[^'\\\\\\n])(')",
       "name": "string.quoted.single.flywheel",
       "captures": {
-        "1": { "name": "punctuation.definition.string.begin.flywheel" },
-        "2": { "name": "constant.character.escape.flywheel" },
-        "3": { "name": "invalid.illegal.escape.flywheel" },
-        "4": { "name": "punctuation.definition.string.end.flywheel" }
+        "1": {
+          "name": "punctuation.definition.string.begin.flywheel"
+        },
+        "2": {
+          "name": "constant.character.escape.flywheel"
+        },
+        "3": {
+          "name": "invalid.illegal.escape.flywheel"
+        },
+        "4": {
+          "name": "punctuation.definition.string.end.flywheel"
+        }
       }
     },
     "strings": {
@@ -522,7 +530,7 @@
       ]
     },
     "types": {
-      "match": "\\b(?:bool|i8|i16|i32|i64|u8|u16|u32|u64|int|float|double|string|void|element|fragment|char|array|tuple|map|Result|weak|Error|RuntimeError|FileError|InputError|ProcessError|IndexError|KeyError|NumericError|AssertionError|JsonError|ResultError|CastError|SelectorError|DesktopError|RegexError|NetworkError|ValueError|HttpError|DatabaseError|NativeError)\\b",
+      "match": "\\b(?:bool|i8|i16|i32|i64|u8|u16|u32|u64|int|float|double|string|void|element|fragment|char|vector2|vector3|vector4|slice|array|tuple|map|Result|weak|Error|RuntimeError|FileError|InputError|ProcessError|IndexError|KeyError|NumericError|AssertionError|JsonError|ResultError|CastError|SelectorError|DesktopError|RegexError|NetworkError|ValueError|HttpError|DatabaseError|NativeError)\\b",
       "name": "support.type.flywheel"
     },
     "keywords": {
@@ -776,7 +784,7 @@
     },
     "component-element": {
       "name": "meta.element.flywheel",
-      "begin": "(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))((?:[A-Z][A-Za-z0-9_:-]*|[A-Za-z_][A-Za-z0-9_:-]*\\.[A-Za-z_])[A-Za-z0-9_.:-]*)(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>)))",
+      "begin": "(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))((?:[A-Z][A-Za-z0-9_:-]*|[A-Za-z_][A-Za-z0-9_:-]*\\.[A-Za-z_])[A-Za-z0-9_.:-]*)(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>)))",
       "end": "(/>)|(</)(\\1)(\\s*)(>)|(?=</(?!\\1(?![A-Za-z0-9_.:-])))|(?<=>)(?=[}),\\]])|(?=^\\s*(?:var|const|print|return|if|unless|else|for|while|match|case|defer|function|class|component|void|end|import|public|private|try|catch|finally|throw)\\b(?![=(.]))",
       "endCaptures": {
         "1": {
@@ -804,7 +812,7 @@
     },
     "element": {
       "name": "meta.element.flywheel",
-      "begin": "(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))([A-Za-z_][A-Za-z0-9_.:-]*)(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>)))",
+      "begin": "(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))([A-Za-z_][A-Za-z0-9_.:-]*)(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>)))",
       "end": "(/>)|(</)(\\1)(\\s*)(>)|(?=</(?!\\1(?![A-Za-z0-9_.:-])))",
       "endCaptures": {
         "1": {
@@ -831,7 +839,7 @@
     },
     "void-element": {
       "name": "meta.element.flywheel",
-      "begin": "(?=<((?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>)))",
+      "begin": "(?=<((?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))(?:\\s*/?>|\\s+[-+.0-9{]|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>)))",
       "end": "/?>",
       "endCaptures": {
         "0": {
@@ -945,7 +953,7 @@
     },
     "multiline-element": {
       "name": "meta.element.flywheel",
-      "begin": "(?:^\\s*|(?<=[=(:,\\[\\{])\\s*|(?<=\\breturn)\\s+|(?<=\\bprint)\\s+)(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))([A-Za-z_][A-Za-z0-9_.:-]*)\\s*$)",
+      "begin": "(?:^\\s*|(?<=[=(:,\\[\\{])\\s*|(?<=\\breturn)\\s+|(?<=\\bprint)\\s+)(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))([A-Za-z_][A-Za-z0-9_.:-]*)\\s*$)",
       "end": "(/>)|(</)(\\1)(\\s*)(>)|(?=</(?!\\1(?![A-Za-z0-9_.:-])))",
       "endCaptures": {
         "1": {
@@ -972,7 +980,7 @@
     },
     "multiline-void-element": {
       "name": "meta.element.flywheel",
-      "begin": "(?:^\\s*|(?<=[=(:,\\[\\{])\\s*|(?<=\\breturn)\\s+|(?<=\\bprint)\\s+)(?=<((?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))\\s*$)",
+      "begin": "(?:^\\s*|(?<=[=(:,\\[\\{])\\s*|(?<=\\breturn)\\s+|(?<=\\bprint)\\s+)(?=<((?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))\\s*$)",
       "end": "/?>",
       "endCaptures": {
         "0": {
@@ -987,7 +995,7 @@
     },
     "nested-element": {
       "name": "meta.element.flywheel",
-      "begin": "(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))([A-Za-z_][A-Za-z0-9_.:-]*)(?:(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>))|\\s*$))",
+      "begin": "(?=<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))([A-Za-z_][A-Za-z0-9_.:-]*)(?:(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>))|\\s*$))",
       "end": "(/>)|(</)(\\1)(\\s*)(>)|(?=</(?!\\1(?![A-Za-z0-9_.:-])))",
       "endCaptures": {
         "1": {
@@ -1014,7 +1022,7 @@
     },
     "nested-void-element": {
       "name": "meta.element.flywheel",
-      "begin": "(?=<((?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?![A-Za-z0-9_.:-]))(?:(?:\\s*/?>|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>))|\\s*$))",
+      "begin": "(?=<((?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|vector[234])(?![A-Za-z0-9_.:-]))(?:(?:\\s*/?>|\\s+[-+.0-9{]|\\s+[A-Za-z_][A-Za-z0-9_.:-]*(?:\\s+[A-Za-z_][A-Za-z0-9_.:-]*)*(?:\\s*=(?!=)|\\s*/>|>))|\\s*$))",
       "end": "/?>",
       "endCaptures": {
         "0": {
@@ -1040,6 +1048,11 @@
       },
       "end": "(?=/?>)",
       "patterns": [
+        {
+          "comment": "A built-in vector's components given in order: <vector3 1 2.5 -3>.",
+          "match": "(?<=\\s)[-+]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?(?=\\s|/?>)",
+          "name": "constant.numeric.flywheel"
+        },
         {
           "include": "#markup-strings"
         },
