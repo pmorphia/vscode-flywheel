@@ -465,14 +465,19 @@ test('editor configuration uses Flywheel comments and word-oriented block indent
   }
 });
 
-test('all repository examples tokenize without leaking a string or markup context', () => {
+// Flywheel's examples: a flywheel checkout beside this one (../flywheel), or this extension's old
+// place inside it (..); FLYWHEEL_DIR names another.
+const examplesDir = [process.env.FLYWHEEL_DIR, path.join(root, '../flywheel'), path.join(root, '..')]
+  .filter(Boolean).map(dir => path.join(dir, 'examples')).find(dir => fs.existsSync(dir));
+
+test('all repository examples tokenize without leaking a string or markup context', { skip: !examplesDir && 'no Flywheel checkout beside this one' }, () => {
   function examples(directory) {
     return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
       const filename = path.join(directory, entry.name);
       return entry.isDirectory() ? examples(filename) : /\.(fw|fly)$/.test(entry.name) ? [filename] : [];
     });
   }
-  const filenames = examples(path.join(root, '../examples'));
+  const filenames = examples(examplesDir);
   assert.ok(filenames.length > 0);
   for (const filename of filenames) {
     const result = tokenize(fs.readFileSync(filename, 'utf8'));
@@ -798,4 +803,37 @@ test('built-in vectors: types and void markup, by name or in order', () => {
   has(result, 5, 'vector2', 'entity.name.tag.flywheel');
   lacks(result, 6, 'var', 'meta.element');
   lacks(result, 6, '1', 'meta.element');
+});
+
+test('vector ranges: `..` before a vector is not `..<`', () => {
+  const result = tokenize([
+    'var r = <vector2 0 0>..<vector2 2 1>',
+    'for i in 0..<4 do',
+    'function operator ..(Cell other) returns Cell[]',
+  ].join('\n'));
+  has(result, 0, '..', 'keyword.operator.range.flywheel');
+  lacks(result, 0, '..<', 'keyword.operator.range.flywheel..<');
+  has(result, 0, 'vector2', 'entity.name.tag.flywheel', 1);
+  has(result, 0, '1', 'constant.numeric.flywheel');
+  has(result, 0, '>', 'punctuation.definition.tag.end.flywheel', 1);
+  has(result, 1, '..<', 'keyword.operator.range.flywheel');
+  has(result, 2, '..', 'keyword.operator.range.flywheel');
+});
+
+test('`.=`, `**`, `**=`, `++` and `--`', () => {
+  const result = tokenize('x .= normalized()\nn++\nm--\np **= 2\nq = p ** 2');
+  assert.deepEqual(scopesAt(result, 0, '.=').slice(-1), ['keyword.operator.assignment.flywheel']);
+  has(result, 0, 'normalized', 'entity.name.function.call.flywheel');
+  has(result, 1, '++', 'keyword.operator.increment.flywheel');
+  has(result, 2, '--', 'keyword.operator.increment.flywheel');
+  has(result, 3, '**=', 'keyword.operator.assignment.flywheel');
+  has(result, 4, '**', 'keyword.operator.arithmetic.flywheel');
+  const pow = result.lines[4].tokens.find(token => result.lines[4].text.slice(token.startIndex, token.endIndex) === '**');
+  assert.ok(pow, '** is one token');
+});
+
+test('built-in names', () => {
+  const result = tokenize('print __file__, __dir__, __line__, __args__, __version__, __flywheel__, __impl__, __os__, __arch__');
+  for (const name of ['__file__', '__dir__', '__line__', '__args__', '__version__', '__flywheel__', '__impl__', '__os__', '__arch__'])
+    has(result, 0, name, 'support.variable.builtin.flywheel');
 });

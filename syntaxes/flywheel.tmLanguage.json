@@ -647,6 +647,11 @@
           "comment": "type(), unit(), and unitns() inspect values and quantities.",
           "match": "\\b(?:type|unit|unitns)(?=\\s*\\()",
           "name": "support.function.builtin.flywheel"
+        },
+        {
+          "comment": "Built-in names, with no import: `__file__`, `__dir__`, `__line__`, `__args__`, `__version__`, `__flywheel__`, `__impl__`, `__os__`, `__arch__`.",
+          "match": "\\b__(?:file|dir|line|args|version|flywheel|impl|os|arch)__\\b",
+          "name": "support.variable.builtin.flywheel"
         }
       ]
     },
@@ -672,7 +677,8 @@
     "operators": {
       "patterns": [
         {
-          "match": "\\.\\.<|\\.\\.",
+          "comment": "`..<vector2 1 2>` is `..` before a vector (Flywheel 2.31); `..<` is the integer range up to but not including its end.",
+          "match": "\\.\\.<(?!vector[234]\\b)|\\.\\.",
           "name": "keyword.operator.range.flywheel"
         },
         {
@@ -685,11 +691,17 @@
           "name": "keyword.operator.arrow.flywheel"
         },
         {
-          "match": "//=|[+*/%\\-]=|=",
+          "comment": "`x .= f()` is `x = x.f()`; `**=` raises in place (Flywheel 2.29).",
+          "match": "\\*\\*=|//=|[+*/%\\-]=|\\.=|=",
           "name": "keyword.operator.assignment.flywheel"
         },
         {
-          "match": "//|[+*/%\\-]",
+          "comment": "`x++` and `x--` (Flywheel 2.29).",
+          "match": "\\+\\+|--",
+          "name": "keyword.operator.increment.flywheel"
+        },
+        {
+          "match": "\\*\\*|//|[+*/%\\-]",
           "name": "keyword.operator.arithmetic.flywheel"
         },
         {
