@@ -1,6 +1,7 @@
 // Starts `flywheel --lsp` for Flywheel files and connects it to VS Code's language features:
-// diagnostics, hover, go to definition, references, rename, completion, document symbols,
-// and formatting. A small JSON-RPC client keeps the extension free of runtime dependencies.
+// diagnostics, hover, go to definition, references, rename, completion (with snippets, whole-line
+// templates, and imports added as needed), document symbols, formatting, and optional ghost
+// parentheses on calls written without them. A small JSON-RPC client keeps the extension free of runtime dependencies.
 'use strict';
 const { spawn } = require('node:child_process');
 
@@ -158,14 +159,14 @@ function activate(context) {
       {
         provideCompletionItems: async (document, p) => {
           const result = await ask('textDocument/completion', at(document, p));
-          return (result ? result.items : []).map(item => {
-            const completion = new vscode.CompletionItem(item.label, item.kind - 1);
-            completion.detail = item.detail;
-            return completion;
-          });
+          if (!result) return templates(vscode, document, p);
+          return result.items.map(item => completionItem(vscode, item, range));
         },
       },
       '.',
+      '/',
+      '<',
+      '"',
     ),
     vscode.languages.registerDocumentSymbolProvider(selector, {
       provideDocumentSymbols: async document => {
@@ -184,6 +185,7 @@ function activate(context) {
         return (result || []).map(e => vscode.TextEdit.replace(range(e.range), e.newText));
       },
     }),
+    ...ghostParentheses(vscode, ask, flywheel),
     {
       dispose: () => {
         if (!alive) return;
@@ -193,6 +195,92 @@ function activate(context) {
   );
 }
 
+// A VS Code completion item from an LSP one: text edits, snippets, an import added elsewhere in
+// the file (additionalTextEdits), documentation, ordering, and re-opening the list (command).
+function completionItem(vscode, item, range) {
+  const completion = new vscode.CompletionItem(item.label, (item.kind || 1) - 1);
+  completion.detail = item.detail;
+  if (item.documentation)
+    completion.documentation = typeof item.documentation === 'string' ? item.documentation : new vscode.MarkdownString(item.documentation.value);
+  if (item.sortText) completion.sortText = item.sortText;
+  if (item.filterText) completion.filterText = item.filterText;
+  const text = item.textEdit ? item.textEdit.newText : item.insertText;
+  if (text !== undefined) completion.insertText = item.insertTextFormat === 2 ? new vscode.SnippetString(text) : text;
+  if (item.textEdit) completion.range = range(item.textEdit.range);
+  if (item.additionalTextEdits)
+    completion.additionalTextEdits = item.additionalTextEdits.map(e => vscode.TextEdit.insert(range(e.range).start, e.newText));
+  if (item.command) completion.command = item.command;
+  return completion;
+}
+
+// Whole-line templates, used when the language server is not running: `__page__` and
+// `__window__` expand to a page and a desktop window, adding the import they need.
+const TEMPLATES = [
+  { label: '__page__', detail: 'an HTML page', module: 'html.*',
+    body: '<html>\n\t<head>\n\t\t<title>${1:Title}</title>\n\t</head>\n\t<body>\n\t\t$0\n\t</body>\n</html>' },
+  { label: '__window__', detail: 'a desktop window', module: 'desktop',
+    body: 'var window = desktop.window()\nwindow.load <>\n\t$0\n</>\nwindow.run' },
+  { label: '__main__', detail: 'a main function', body: 'function main\n\t$0\nend\n\nmain' },
+  { label: '__class__', detail: 'a class', body: 'class ${1:name}\n\t${2:string} ${3:field}\n\n\tconstructor($2 $3)\n\t\tthis.$3 = $3\n\tend\nend' },
+];
+function templates(vscode, document, p) {
+  const line = document.lineAt(p.line).text.slice(0, p.character);
+  const match = /^(\s*)(_{1,2}\w*)$/.exec(line);
+  if (!match) return [];
+  const text = document.getText();
+  return TEMPLATES.map(t => {
+    const item = new vscode.CompletionItem(t.label, vscode.CompletionItemKind.Snippet);
+    item.detail = t.detail;
+    item.insertText = new vscode.SnippetString(t.body.replace(/\n/g, '\n' + match[1]));
+    item.range = new vscode.Range(p.line, match[1].length, p.line, p.character);
+    const root = t.module && t.module.split('.')[0];
+    if (root && !new RegExp('^\\s*import\\s+' + root + '\\b', 'm').test(text)) {
+      const lines = text.split('\n');
+      let after = 0;
+      lines.forEach((l, i) => { if (/^\s*import\b/.test(l)) after = i + 1; });
+      item.additionalTextEdits = [vscode.TextEdit.insert(new vscode.Position(after, 0), `import ${t.module}\n` + (after ? '' : '\n'))];
+    }
+    return item;
+  });
+}
+
+// `flywheel.ghostParentheses`: calls written without parentheses (`print 123`) show dark grey
+// parentheses (`print(123)`) that are not part of the text. The language server finds the calls
+// (flywheel/bareCalls); the space after the callee is narrowed to nothing and `(` drawn in it.
+function ghostParentheses(vscode, ask, flywheel) {
+  const grey = '#6b6b6b';
+  const open = vscode.window.createTextEditorDecorationType({ letterSpacing: '-1ch', before: { contentText: '(', color: grey } });
+  const close = vscode.window.createTextEditorDecorationType({ after: { contentText: ')', color: grey } });
+  const enabled = () => vscode.workspace.getConfiguration('flywheel').get('ghostParentheses', false);
+  const timers = new Map();
+  async function paint(editor) {
+    if (!editor || !flywheel(editor.document)) return;
+    if (!enabled()) { editor.setDecorations(open, []); editor.setDecorations(close, []); return; }
+    const version = editor.document.version;
+    const calls = await ask('flywheel/bareCalls', { textDocument: { uri: editor.document.uri.toString() } });
+    if (!calls || editor.document.version !== version) return;
+    const pos = p => new vscode.Position(p.line, p.character);
+    const shown = calls.filter(c => c.argument.line === c.callee.line);
+    editor.setDecorations(open, shown.map(c => new vscode.Range(pos(c.callee), pos(c.argument))));
+    editor.setDecorations(close, shown.map(c => new vscode.Range(pos(c.end), pos(c.end))));
+  }
+  const later = (editor, delay) => {
+    const key = editor.document.uri.toString();
+    clearTimeout(timers.get(key));
+    timers.set(key, setTimeout(() => { timers.delete(key); paint(editor); }, delay));
+  };
+  const all = delay => vscode.window.visibleTextEditors.forEach(e => later(e, delay));
+  all(300);
+  return [
+    open, close,
+    vscode.window.onDidChangeVisibleTextEditors(() => all(50)),
+    vscode.workspace.onDidChangeTextDocument(event => {
+      for (const editor of vscode.window.visibleTextEditors) if (editor.document === event.document) later(editor, 350);
+    }),
+    vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration('flywheel.ghostParentheses')) all(0); }),
+  ];
+}
+
 function deactivate() {}
 
-module.exports = { activate, deactivate, parseMessages, frame };
+module.exports = { activate, deactivate, parseMessages, frame, completionItem, TEMPLATES };

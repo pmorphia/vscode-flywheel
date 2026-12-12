@@ -10,7 +10,9 @@ When a Flywheel file opens, the extension starts `flywheel --lsp` and provides:
 - hover with the declaration and its `#` documentation comment,
 - go to definition and find references, across local modules,
 - rename of variables, parameters, functions, classes, fields, and methods,
-- completion of names in scope, module members after `module.`, and class members after `inst`,
+- completion that follows the context: locals, globals, and parameters with their documentation; members after `module.` and after a variable of a known type (`name.` on a string, an array, a class instance, `desktop.window`, ...); modules, local files, and folders after `import`; file paths inside path strings; tags after `<` (including `<html.h1>` after a plain `import html`) and the closing tag after `</`; library modules not imported yet (choosing one adds the `import` line); nothing inside comments,
+- whole-line templates: type `__page__`, `__window__`, `__server__`, `__main__`, `__class__`, `__test__`, `__cli__`, `__try__`, `__for__`, or `__match__` and press Tab. `__page__` writes an `<html>` page and adds `import html.*`; `__window__` writes a desktop window (`var window = desktop.window()`, `window.load <> ... </>`, `window.run`) and adds `import desktop` when the file lacks it,
+- optional ghost parentheses: with `flywheel.ghostParentheses` on, `print 123` shows as `print(123)`, the parentheses dark grey and not part of the text,
 - the document outline (symbols), and
 - whole-document formatting (`flywheel --format`).
 
@@ -18,8 +20,9 @@ When a Flywheel file opens, the extension starts `flywheel --lsp` and provides:
 |---|---|---|
 | `flywheel.path` | `flywheel` | the compiler executable that serves `flywheel --lsp` |
 | `flywheel.languageServer.enabled` | `true` | set to `false` for highlighting and snippets only |
+| `flywheel.ghostParentheses` | `false` | show dark grey parentheses on calls written without them |
 
-If the compiler cannot be started, the extension shows one warning and keeps highlighting. The client is a small JSON-RPC implementation in `extension.js`, so the packaged extension has no runtime dependencies.
+If the compiler cannot be started, the extension shows one warning and keeps highlighting, snippets, and the `__page__`, `__window__`, `__main__`, and `__class__` templates. Diagnostics wait until typing pauses, and completion answers from an index kept between requests, so suggestions appear without delay. The client is a small JSON-RPC implementation in `extension.js`, so the packaged extension has no runtime dependencies.
 
 ## Install locally
 

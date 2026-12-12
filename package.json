@@ -2,8 +2,8 @@
   "name": "flywheel-language",
   "displayName": "Flywheel",
   "icon": "icon.png",
-  "description": "Syntax highlighting, snippets, and language server support (diagnostics, hover, navigation, rename, completion, formatting) for the Flywheel language.",
-  "version": "3.16.0",
+  "description": "Syntax highlighting, snippets, and language server support (diagnostics, hover, navigation, rename, context-aware completion with templates and auto-imports, formatting, optional ghost parentheses) for the Flywheel language.",
+  "version": "3.17.0",
   "publisher": "fwlang",
   "private": true,
   "license": "UNLICENSED",
@@ -78,6 +78,11 @@
           "type": "boolean",
           "default": true,
           "description": "Start the Flywheel language server for diagnostics, hover, go to definition, references, rename, completion, document symbols, and formatting."
+        },
+        "flywheel.ghostParentheses": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Show dark grey parentheses around the arguments of calls written without them: `print 123` shows as `print(123)`. The parentheses are not part of the text. Needs the language server."
         }
       }
     }
