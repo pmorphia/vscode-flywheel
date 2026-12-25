@@ -447,8 +447,8 @@ test('manifest links only existing extension resources and associates both suffi
 test('editor configuration uses Flywheel comments and word-oriented block indentation', () => {
   const config = require('../language-configuration.json');
   assert.equal(config.comments.lineComment, '#');
-  const increase = new RegExp(config.indentationRules.increaseIndentPattern);
-  const decrease = new RegExp(config.indentationRules.decreaseIndentPattern);
+  const increase = new RegExp(config.indentationRules.increaseIndentPattern.pattern, config.indentationRules.increaseIndentPattern.flags);
+  const decrease = new RegExp(config.indentationRules.decreaseIndentPattern.pattern, config.indentationRules.decreaseIndentPattern.flags);
   for (const line of ['function main returns void', 'private function f(int n) returns int',
     'class Person', 'if ready do', 'else if other do', 'else do', 'for x in 1..3 do',
     'while true do', 'when winning do', 'try', 'catch ProcessError error', 'finally']) {
@@ -836,4 +836,92 @@ test('built-in names', () => {
   const result = tokenize('print __file__, __dir__, __line__, __args__, __version__, __flywheel__, __impl__, __os__, __arch__');
   for (const name of ['__file__', '__dir__', '__line__', '__args__', '__version__', '__flywheel__', '__impl__', '__os__', '__arch__'])
     has(result, 0, name, 'support.variable.builtin.flywheel');
+});
+
+test('blocks in braces, on one line or several', () => {
+  const result = tokenize([
+    'enum Color { Red, Green }',
+    'class Foo extends Base { function bar returns int { return 123 } }',
+    'struct P { int x; int y }',
+    'if x == 5 { throw Bad("a") } else { print x }',
+    'try { f() } catch Error e { g() } finally { h() }',
+    'class Counter {',
+    '    constructor(int n) { this.n = n }',
+    '}',
+    'when a > 1 { f() }',
+    'var m = 1',
+  ].join('\n'));
+  has(result, 0, 'Color', 'entity.name.type.flywheel');
+  has(result, 1, 'Foo', 'entity.name.type.class.flywheel');
+  has(result, 1, 'extends', 'storage.modifier.extends.flywheel');
+  has(result, 1, 'bar', 'entity.name.function.flywheel');
+  has(result, 1, 'returns', 'storage.type.flywheel');
+  has(result, 1, 'return', 'keyword.control.flywheel', 1);
+  has(result, 2, 'P', 'entity.name.type.struct.flywheel');
+  has(result, 3, '{', 'punctuation.section.group.begin.flywheel');
+  has(result, 3, 'throw', 'keyword.control.flywheel');
+  has(result, 3, '}', 'punctuation.section.group.end.flywheel');
+  has(result, 3, 'else', 'keyword.control.flywheel');
+  lacks(result, 3, 'else', 'meta.group.braces');
+  has(result, 4, 'catch', 'keyword.control.flywheel');
+  has(result, 4, 'finally', 'keyword.control.flywheel');
+  has(result, 6, 'constructor', 'storage.type.function.flywheel');
+  has(result, 8, 'when', 'keyword.control.flywheel');
+  lacks(result, 9, 'var', 'meta.group.braces');
+});
+
+test('keywords in any case, and names spelled like them', () => {
+  const result = tokenize([
+    'If x == 5 dO',
+    'ELSE',
+    'ENd',
+    'Public Class Foo Extends Bar',
+    'Function f(int a) Returns int',
+    'print x And Not True Or NULL',
+    'Import os As system',
+    'class Match',
+    'Match m = Match(1)',
+    'const int END = 4',
+    'print Key.End, END',
+    'function g(Match m) returns Match',
+    'run',
+    'For i In xs Run f(i)',
+    'This.x = 1',
+  ].join('\n'));
+  has(result, 0, 'If', 'keyword.control.flywheel');
+  has(result, 0, 'dO', 'keyword.control.flywheel');
+  has(result, 1, 'ELSE', 'keyword.control.flywheel');
+  has(result, 2, 'ENd', 'keyword.control.flywheel');
+  has(result, 3, 'Public', 'storage.modifier.flywheel');
+  has(result, 3, 'Class', 'storage.type.class.flywheel');
+  has(result, 3, 'Extends', 'storage.modifier.extends.flywheel');
+  has(result, 4, 'f', 'entity.name.function.flywheel', 0);
+  has(result, 4, 'Returns', 'storage.type.flywheel');
+  has(result, 5, 'And', 'keyword.operator.logical.flywheel');
+  has(result, 5, 'Not', 'keyword.operator.logical.flywheel');
+  has(result, 5, 'True', 'constant.language.flywheel');
+  has(result, 5, 'NULL', 'constant.language.flywheel');
+  has(result, 6, 'Import', 'keyword.control.import.flywheel');
+  has(result, 6, 'As', 'keyword.control.import.flywheel');
+  has(result, 7, 'Match', 'entity.name.type.class.flywheel');
+  lacks(result, 8, 'Match', 'keyword');
+  lacks(result, 9, 'END', 'keyword');
+  lacks(result, 10, 'End', 'keyword');
+  lacks(result, 11, 'Match', 'keyword');
+  has(result, 12, 'run', 'keyword.control.flywheel');
+  for (const word of ['For', 'In', 'Run']) has(result, 13, word, 'keyword.control.flywheel');
+  has(result, 14, 'This', 'variable.language.flywheel');
+});
+
+test('indentation: what opens and closes a block', () => {
+  const { indentationRules } = JSON.parse(fs.readFileSync(path.join(root, 'language-configuration.json'), 'utf8'));
+  const rule = ({ pattern, flags }) => new RegExp(pattern, flags);
+  const opens = rule(indentationRules.increaseIndentPattern), closes = rule(indentationRules.decreaseIndentPattern);
+  for (const line of ['if x do', 'If x dO  # note', 'if x {', '} else {', 'else', 'ELSE do', 'do', 'class A', 'class A {', 'Function f()', 'match x', 'var r = match x',
+    'constructor(int n)', 'enum Color', 'try', 'catch Error e', 'case 1 {', 'defer', 'var m = {', 'private function g returns int'])
+    assert.ok(opens.test(line), line);
+  for (const line of ['if x { print x }', 'class A { int x }', 'if x run f()', 'function f { print 1 } # note', 'end', '}', 'print x', 'Match m = f()', 'var m = {1: 2}', 'match x case 1 => 2 end', 'done = 1'])
+    assert.ok(!opens.test(line), line);
+  for (const line of ['end', 'ENd', '}', '} else {', 'Else do', ')']) assert.ok(closes.test(line), line);
+  for (const line of ['ending = 1', 'print x']) assert.ok(!closes.test(line), line);
 });

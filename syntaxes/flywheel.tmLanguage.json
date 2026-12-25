@@ -339,7 +339,7 @@
     "declarations": {
       "patterns": [
         {
-          "match": "\\b(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "(\\b(?:function)\\b|(?<![\\w.])(?i:function)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)|\\[|[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*(?:=(?!=)|[,)])))\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.type.function.flywheel"
@@ -350,7 +350,7 @@
           }
         },
         {
-          "match": "\\b(class)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "(\\b(?:class)\\b|(?<![\\w.])(?i:class)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)|\\[|[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*(?:=(?!=)|[,)])))\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.type.class.flywheel"
@@ -362,7 +362,7 @@
         },
         {
           "comment": "`component Name = <markup>`; `void component Name` (`void` is a soft keyword here) declares a void component, used like <br> with no closing tag or children.",
-          "match": "\\b(?:(void)\\s+)?(component)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(?:((?i:void))\\s+)?(\\b(?:component)\\b|(?<![\\w.])(?i:component)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)|\\[|[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*(?:=(?!=)|[,)])))\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.modifier.void.flywheel"
@@ -377,7 +377,7 @@
         },
         {
           "comment": "Decorators come before `class Name` or `function name` on the same line, nearest applying first: `register class Store`, `logged(\"db\") memoize function fib(int n)`.",
-          "match": "(?<![\\w.])(?!(?:public|private|protected|static|readonly|void|function|class|component|var|const|return|struct|error)\\b)([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=(?:\\([^()]*\\))?[ \\t]+(?:[A-Za-z_][A-Za-z0-9_.]*(?:\\([^()]*\\))?[ \\t]+)*(?:class|function)[ \\t]+[A-Za-z_])",
+          "match": "(?<![\\w.])(?!(?i:public|private|protected|static|readonly|void|function|class|component|var|const|return|struct|error)\\b)([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=(?:\\([^()]*\\))?[ \\t]+(?:[A-Za-z_][A-Za-z0-9_.]*(?:\\([^()]*\\))?[ \\t]+)*(?i:class|function)[ \\t]+[A-Za-z_])",
           "captures": {
             "1": {
               "name": "entity.name.function.decorator.flywheel"
@@ -386,7 +386,7 @@
         },
         {
           "comment": "`enum Name` and `interface Name` (also `interface Named extends Shape`).",
-          "match": "\\b(enum|interface)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "(\\b(?:enum|interface)\\b|(?<![\\w.])(?i:enum|interface)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)|\\[|[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*(?:=(?!=)|[,)])))\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.type.flywheel"
@@ -398,7 +398,7 @@
         },
         {
           "comment": "`struct Name` (a soft keyword) on its own line declares a value type.",
-          "match": "(?:^\\s*|(?<=\\bpublic\\s|\\bprivate\\s))(struct)\\s+([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:#|$))",
+          "match": "(?:^\\s*|(?<=\\bpublic\\s|\\bprivate\\s))((?i:struct))\\s+([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:#|\\{|$))",
           "captures": {
             "1": {
               "name": "storage.type.struct.flywheel"
@@ -410,7 +410,7 @@
         },
         {
           "comment": "`elements name` ... `end` declares an element family.",
-          "match": "^\\s*(elements)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
+          "match": "^\\s*((?i:elements))\\s+([A-Za-z_][A-Za-z0-9_-]*)",
           "captures": {
             "1": {
               "name": "storage.type.elements.flywheel"
@@ -454,14 +454,14 @@
     },
     "imports": {
       "name": "meta.import.flywheel",
-      "begin": "\\b(import)(?:(\\+\\+)|\\s+(c|cxx|rust|zig)\\b(?=\\s+[A-Za-z_\"]))?",
+      "begin": "(\\bimport\\b|(?<![\\w.])(?i:import)\\b(?=[ \\t]+[\\w\".@{]))(?:(\\+\\+)|\\s+(c|cxx|rust|zig)\\b(?=\\s+[A-Za-z_\"]))?",
       "end": "(?=;|#|$)",
       "patterns": [
         {
           "include": "#strings"
         },
         {
-          "match": "\\bas\\b",
+          "match": "\\b(?:as|(?i:as)(?=[ \\t]+[A-Za-z_]))\\b",
           "name": "keyword.control.import.flywheel"
         },
         {
@@ -537,16 +537,16 @@
       "patterns": [
         {
           "comment": "A throw statement; `with` sets the error's message: throw HttpFailure(503) with \"down\".",
-          "begin": "\\b(throw)\\b",
+          "begin": "(\\b(?:throw)\\b|(?<![\\w.])(?i:throw)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)))",
           "beginCaptures": {
             "1": {
               "name": "keyword.control.flywheel"
             }
           },
-          "end": "(?=;|#|$)",
+          "end": "(?=[;#}]|$)",
           "patterns": [
             {
-              "match": "\\bwith\\b",
+              "match": "\\b(?:with|(?i:with)(?=[ \\t]+\\S))\\b",
               "name": "keyword.control.flywheel"
             },
             {
@@ -556,12 +556,12 @@
         },
         {
           "comment": "`unless c` is `if not (c)`; `match` and `case` are statements and expressions (`case p => value`); `defer` runs a statement or block when the enclosing block exits.",
-          "match": "\\b(?:if|unless|else|while|do|for|in|end|break|continue|return|try|catch|finally|throw|assert|match|case|defer)\\b",
+          "match": "(?:\\b(?:if|unless|else|while|do|for|in|break|continue|return|try|catch|finally|throw|assert|defer)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:if|unless|else|while|do|for|in|break|continue|return|try|catch|finally|throw|assert|defer)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)))|(?:\\b(?:end)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:end)\\b(?!\\s*=(?![=>])|\\s*[,\\]]|\\.[A-Za-z_]|\\?))|(?:\\b(?:match|case)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:match|case)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)|\\[|[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*(?:=(?!=)|[,)])|\\())",
           "name": "keyword.control.flywheel"
         },
         {
           "comment": "`when condition do ... end` runs its body each time the condition becomes true (`when condition run call()` runs one call); `defer when` checks it between statements.",
-          "match": "(?:^\\s*|(?<=\\bdefer[ \\t]))(when)\\b(?=.*\\b(?:do|run)\\b)",
+          "match": "(?:^\\s*|(?<=\\b[dD]efer[ \\t])|(?<=[{;])[ \\t]*)((?i:when))\\b(?=.*(?:\\b(?i:do|run)\\b|\\{)|[ \\t]*$|[ \\t]+[A-Za-z_(][^=]*(?:[=!<>]=|[<>])[^=]*$)",
           "captures": {
             "1": {
               "name": "keyword.control.flywheel"
@@ -570,12 +570,12 @@
         },
         {
           "comment": "`run` (a soft keyword) introduces a one-call body: `if x run f()`, `else run g()`, `for i in xs run f(i)`. As a name (`run()`, `os.run`, `run = 1`) it stays an identifier.",
-          "match": "(?<![\\w.])run\\b(?=[ \\t]+(?:[A-Za-z_(]|\\[|\\{|\\\"|'))(?![ \\t]+(?:and|or|not|in|is|as|do|else|end)\\b)",
+          "match": "(?<![\\w.])(?i:run)\\b(?=[ \\t]+(?:[A-Za-z_(]|\\[|\\{|\\\"|'))(?![ \\t]+(?i:and|or|not|in|is|as|do|else|end)\\b)(?![ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*=(?!=))|^\\s*(?i:run)(?=\\s*(?:#|$))",
           "name": "keyword.control.flywheel"
         },
         {
           "comment": "`extends` (a soft keyword) names a base class or constraint between two names: `class Dog extends Animal`, `interface Named extends Shape`, `<T extends Shape>`. As a name (`extends()`, `x.extends`, `var extends = 1`) it stays an identifier.",
-          "match": "(?<=[A-Za-z0-9_])[ \\t]+(extends)(?=[ \\t]+[A-Za-z_])",
+          "match": "(?<=[A-Za-z0-9_])[ \\t]+((?i:extends))(?=[ \\t]+[A-Za-z_])",
           "captures": {
             "1": {
               "name": "storage.modifier.extends.flywheel"
@@ -584,30 +584,30 @@
         },
         {
           "comment": "`reactive` and `computed` precede a declaration.",
-          "match": "\\b(?:reactive|computed)\\b(?=\\s+(?:var\\b|[A-Za-z_][A-Za-z0-9_]*))",
+          "match": "\\b(?i:reactive|computed)\\b(?=\\s+[A-Za-z_])",
           "name": "storage.modifier.reactive.flywheel"
         },
         {
-          "match": "\\b(?:and|or|not|which|otherwise)\\b",
+          "match": "(?:\\b(?:and|or|which|otherwise)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:and|or|which|otherwise)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)))|(?:\\b(?:not)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:not)\\b(?!\\s*=(?![=>])))",
           "name": "keyword.operator.logical.flywheel"
         },
         {
           "comment": "Type tests and casts: `b is Dog`, `b as Dog?`.",
-          "match": "\\b(?:is|as)\\b",
+          "match": "(?:\\b(?:is|as)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:is|as)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)))",
           "name": "keyword.operator.type.flywheel"
         },
         {
-          "match": "\\bimplements\\b",
+          "match": "(?:\\b(?:implements)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:implements)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)))",
           "name": "storage.modifier.implements.flywheel"
         },
         {
           "comment": "Access modifiers, `static` and `readonly` are soft keywords before a declaration on the same line.",
-          "match": "\\b(?:public|private|protected|static|readonly)\\b(?=[ \\t]+[A-Za-z_])",
+          "match": "\\b(?i:public|private|protected|static|readonly)\\b(?=[ \\t]+[A-Za-z_])(?![ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*[,)])",
           "name": "storage.modifier.flywheel"
         },
         {
           "comment": "`constructor` and `destructor` (soft keywords) start a class member: `constructor(int x)`, `constructor int x`, `destructor`.",
-          "match": "^\\s*(?:(?:public|private|protected)[ \\t]+)?(constructor|destructor)\\b(?=[ \\t]*(?:\\(|#|$|[A-Za-z_]))",
+          "match": "(?:^\\s*|(?<=[{;])[ \\t]*|(?<=\\b[pP]ublic[ \\t]|\\b[pP]rivate[ \\t]|\\b[pP]rotected[ \\t]))((?i:constructor|destructor))\\b(?=[ \\t]*(?:\\(|\\{|#|$|[A-Za-z_]))",
           "captures": {
             "1": {
               "name": "storage.type.function.flywheel"
@@ -616,21 +616,22 @@
         },
         {
           "comment": "`spawn` (a soft keyword) runs a call on a new thread: `spawn work(5)`, `spawn function() ... end`.",
-          "match": "(?<![\\w.])spawn\\b(?=[ \\t]+[A-Za-z_])",
+          "match": "(?<![\\w.])(?i:spawn)\\b(?=[ \\t]+[A-Za-z_])",
           "name": "keyword.control.flywheel"
         },
         {
-          "match": "\\b(?:var|const|returns|function|class|component)\\b",
+          "match": "(?:\\b(?:var|const|returns)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:var|const|returns)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)))|(?:\\b(?:function|class|component)\\b|(?<![\\w.])(?<!returns )(?<!extends )(?<!implements )(?i:function|class|component)\\b(?!\\s*=(?![=>])|\\s*[,)\\]]|\\.[A-Za-z_]|\\?(?!\\?)|\\[|[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*(?:=(?!=)|[,)])))",
           "name": "storage.type.flywheel"
         },
         {
-          "match": "\\b(?:this|super|attr)\\b",
+          "match": "\\b(?:this|super|attr)\\b|(?<![\\w.])(?i:this|super|attr)\\b(?!\\s*=(?![=>]))",
           "name": "variable.language.flywheel"
         }
-      ]
+      ],
+      "comment": "Keywords are read in any case (Flywheel 2.40). A capitalized spelling where only a name can stand (`Match m = ...`, `int END)`, `Key.End`, `END = 3`) is a name."
     },
     "constants": {
-      "match": "\\b(?:true|false|null)\\b",
+      "match": "\\b(?:true|false|null)\\b|(?<![\\w.])(?i:true|false|null)\\b(?!\\s*=(?![=>]))",
       "name": "constant.language.flywheel"
     },
     "numbers": {
@@ -1918,7 +1919,7 @@
       "patterns": [
         {
           "comment": "unitns time: a unit namespace; its units apply to every numeric type.",
-          "match": "^\\s*(unitns)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "match": "^\\s*((?i:unitns))\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": {
               "name": "storage.type.unit.flywheel"
@@ -1930,7 +1931,7 @@
         },
         {
           "comment": "unit time.min = 60",
-          "match": "^\\s*(unit)\\s+([A-Za-z_][A-Za-z0-9_]*)(\\.)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*=)",
+          "match": "^\\s*((?i:unit))\\s+([A-Za-z_][A-Za-z0-9_]*)(\\.)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*=)",
           "captures": {
             "1": {
               "name": "storage.type.unit.flywheel"
@@ -1948,7 +1949,7 @@
         },
         {
           "comment": "unitconv 1metric_length.m / 1time.s = 1metric_speed.mps",
-          "match": "^\\s*(unitconv)(?=\\s+[0-9])",
+          "match": "^\\s*((?i:unitconv))(?=\\s+[0-9])",
           "captures": {
             "1": {
               "name": "storage.type.unit.flywheel"
@@ -1983,7 +1984,7 @@
     },
     "quantities": {
       "comment": "A number directly followed by a unit is a quantity: 100m, 0.32km, 15time.s, 5eV (an exponent needs digits).",
-      "match": "(?<![\\w.])([0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)(?![0-9]|[eE][+-]?[0-9])(?!(?:and|or|not|in|is|as|do|else|end|which|with|returns|if|for|while|true|false|null)\\b)(?:([A-Za-z_][A-Za-z0-9_]*)(\\.))?([A-Za-z_][A-Za-z0-9_]*)",
+      "match": "(?<![\\w.])([0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)(?![0-9]|[eE][+-]?[0-9])(?!(?i:and|or|not|in|is|as|do|else|end|which|with|returns|if|for|while|true|false|null)\\b)(?:([A-Za-z_][A-Za-z0-9_]*)(\\.))?([A-Za-z_][A-Za-z0-9_]*)",
       "captures": {
         "1": {
           "name": "constant.numeric.flywheel"

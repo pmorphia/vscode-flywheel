@@ -3,7 +3,7 @@
   "displayName": "Flywheel",
   "icon": "icon.png",
   "description": "Syntax highlighting, snippets, and language server support (diagnostics, hover, navigation, rename, context-aware completion with templates and auto-imports, formatting, optional ghost parentheses) for the Flywheel language.",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "publisher": "fwlang",
   "private": true,
   "license": "UNLICENSED",
