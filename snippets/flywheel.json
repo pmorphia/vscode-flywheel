@@ -190,9 +190,9 @@
   "Native import": {
     "prefix": "importnative",
     "body": [
-      "import ${1|cxx,c,rust,zig|} ${2:module}"
+      "import ${1|cxx,c,rust,zig,java|} ${2:module}"
     ],
-    "description": "Import functions from a C, C++, Rust, or Zig source file"
+    "description": "Import functions from a C, C++, Rust, or Zig source file, or a Java class (with --jar)"
   },
   "Class": {
     "prefix": "class",

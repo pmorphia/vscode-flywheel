@@ -87,6 +87,25 @@ test('declarations, imports, built-ins, calls, and errors', () => {
   assert.equal(result.stack.depth, 1);
 });
 
+test('Java imports, and modules named like a language', () => {
+  const result = tokenize([
+    'import java java.lang.Math',
+    'import java java.util.ArrayList as List',
+    'import java',
+    'import java as j',
+    'var java = 1',
+  ].join('\n'));
+  has(result, 0, 'java', 'storage.modifier.language.flywheel');
+  has(result, 0, 'java', 'entity.name.namespace.flywheel', 1);
+  has(result, 0, 'Math', 'entity.name.namespace.flywheel');
+  has(result, 1, 'java', 'storage.modifier.language.flywheel');
+  has(result, 1, 'as', 'keyword.control.import.flywheel');
+  has(result, 2, 'java', 'entity.name.namespace.flywheel');
+  has(result, 3, 'java', 'entity.name.namespace.flywheel');
+  has(result, 3, 'as', 'keyword.control.import.flywheel');
+  lacks(result, 4, 'java', 'storage.modifier.language.flywheel');
+});
+
 test('native and string imports, named errors, assert, finally, and <json> literals', () => {
   const result = tokenize([
     'import++ vec',

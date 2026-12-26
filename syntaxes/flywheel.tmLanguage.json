@@ -454,7 +454,7 @@
     },
     "imports": {
       "name": "meta.import.flywheel",
-      "begin": "(\\bimport\\b|(?<![\\w.])(?i:import)\\b(?=[ \\t]+[\\w\".@{]))(?:(\\+\\+)|\\s+(c|cxx|rust|zig)\\b(?=\\s+[A-Za-z_\"]))?",
+      "begin": "(\\bimport\\b|(?<![\\w.])(?i:import)\\b(?=[ \\t]+[\\w\".@{]))(?:(\\+\\+)|\\s+(c|cxx|rust|zig|java)\\b(?=\\s+(?!as\\b)[A-Za-z_\"]))?",
       "end": "(?=;|#|$)",
       "patterns": [
         {
